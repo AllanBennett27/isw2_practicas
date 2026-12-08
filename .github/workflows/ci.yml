@@ -1,0 +1,37 @@
+name: CI - Practica 8
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    name: Validar JavaScript y ejecutar pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Revisar sintaxis de JavaScript
+        shell: bash
+        run: |
+          while IFS= read -r -d '' archivo; do
+            node --check "$archivo"
+          done < <(git ls-files -z '*.js')
+
+      - name: Ejecutar pruebas de la practica 4
+        run: node practica-4/fiados.test.js
+
+      - name: Ejecutar pruebas de la practica 5
+        run: node practica-5/enfermo.test.js
